@@ -20,7 +20,7 @@ class ArctgSeriesTest {
     private static final int NUMBER_OF_TERMS = 100;
     private static final Random RANDOM = new Random();
 
-    static Stream<Arguments> oddFunctionData() {
+    static Stream<Arguments> functionData() {
         return RANDOM.doubles().limit(50).map((d) -> d*(10 + 10) + 1 - 10).mapToObj(Arguments::of);
     }
 
@@ -47,11 +47,11 @@ class ArctgSeriesTest {
     }
 
     @Test
-    @DisplayName("arctg(1/√3) = π/6")
-    void testPiOver6() {
-        var x = 1.0 / Math.sqrt(3);
-        assertEquals(Math.PI / 6, ArctgSeries.compute(x, NUMBER_OF_TERMS), EPS_MED,
-                "arctg(tan 30°) = π/6");
+    @DisplayName("arctg(-√3) = -π/3")
+    void testMinusPiOver3() {
+        var x = -Math.sqrt(3);
+        assertEquals(-Math.PI / 3, ArctgSeries.compute(x, NUMBER_OF_TERMS), EPS_MED,
+                "arctg(tan 60°) = π/3 (формула приведения)");
     }
 
     @Test
@@ -62,9 +62,15 @@ class ArctgSeriesTest {
                 "arctg(tan 60°) = π/3 (формула приведения)");
     }
 
-    @ParameterizedTest(name = "x = {0}")
-    @DisplayName("Нечётность: arctg(-x) = -arctg(x)")
-    @MethodSource("oddFunctionData")
+    @ParameterizedTest(name = "Сравнение с math.atan()")
+    @MethodSource("functionData")
+    void testMathAtan(double x) {
+        assertEquals(Math.atan(x), ArctgSeries.compute(x, NUMBER_OF_TERMS*100), EPS_MED,
+                "atan(x) = ArctgSeries.compute(x, NUMBER_OF_TERMS)");
+    }
+
+    @ParameterizedTest(name = "Нечётность: arctg(-x) = -arctg(x)")
+    @MethodSource("functionData")
     void testOddFunction(double x) {
         assertEquals(
                 -ArctgSeries.compute(x, NUMBER_OF_TERMS),
